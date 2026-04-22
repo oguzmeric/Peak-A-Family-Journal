@@ -1,0 +1,79 @@
+{
+  "expo": {
+    "name": "Peak",
+    "slug": "peak-mobile",
+    "scheme": "peak",
+    "version": "1.0.0",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.peak.family",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Fotoğraflarınızı Peak'e eklemek için galeri erişimine ihtiyaç var.",
+        "NSCameraUsageDescription": "Anlık fotoğraf çekip Peak'e eklemek için kamera erişimine ihtiyaç var.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.peak.family",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Peak fotoğraflarınızı ailenizle paylaşmak için galeri erişimine ihtiyaç duyar.",
+          "cameraPermission": "Peak anlık fotoğraf çekmek için kamera erişimine ihtiyaç duyar."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Peak'ten fotoğrafları kendi galerinize kaydetmek için izin gerek.",
+          "savePhotosPermission": "Peak fotoğraflarını galerinize kaydetmek için izin gerek.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-localization"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "5bbaf503-776e-48ae-b343-d1c8653faf38"
+      },
+      "router": {}
+    },
+    "owner": "oguzmericc",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/5bbaf503-776e-48ae-b343-d1c8653faf38"
+    }
+  }
+}
