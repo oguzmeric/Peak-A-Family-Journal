@@ -185,18 +185,15 @@ export default function Timeline() {
                   <View style={{ flex: 1, justifyContent: 'space-between', padding: spacing.md }}>
                     <View style={{ alignSelf: 'flex-start', backgroundColor: empty ? colors.primarySoft : 'rgba(255,255,255,0.95)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
                       <Text style={{ color: empty ? (mode === 'night' ? colors.primary : colors.primaryDark) : colors.primaryDark, fontWeight: '800', fontSize: 11 }}>
-                        {b.count > 0 ? `${b.count} ${t('timeline.memories')}` : t('timeline.monthEmpty')}
+                        {b.count > 0
+                          ? `${b.count} ${t('timeline.memories')} · ${b.photoCount} ${t('timeline.photos')}`
+                          : t('timeline.monthEmpty')}
                       </Text>
                     </View>
                     <View>
                       <Text style={{ color: empty ? colors.text : '#fff', fontSize: 20, fontWeight: '800', letterSpacing: -0.3 }}>
                         {MONTHS[lang][b.month]}
                       </Text>
-                      {b.photoCount > 0 && (
-                        <Text style={{ color: empty ? colors.textMuted : 'rgba(255,255,255,0.9)', fontSize: 12, fontWeight: '600', marginTop: 2 }}>
-                          📸 {b.photoCount} {t('timeline.photos')}
-                        </Text>
-                      )}
                     </View>
                   </View>
                 </Pressable>

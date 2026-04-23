@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { View, Text, Pressable, FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { View, Text, Pressable, FlatList, RefreshControl, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -66,9 +66,7 @@ export default function MonthView() {
         <FlatList
           data={filtered}
           keyExtractor={(m) => m.id}
-          numColumns={2}
-          columnWrapperStyle={{ gap: spacing.md, paddingHorizontal: spacing.xl }}
-          contentContainerStyle={{ paddingVertical: spacing.md, paddingBottom: 140, gap: spacing.md }}
+          contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingVertical: spacing.md, paddingBottom: 140, gap: spacing.lg }}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}
           ListEmptyComponent={
             <View style={{ padding: spacing.xl, margin: spacing.xl, backgroundColor: colors.surface, borderRadius: radius.lg, alignItems: 'center', ...shadow.sm }}>
@@ -79,59 +77,107 @@ export default function MonthView() {
               </Text>
             </View>
           }
-          renderItem={({ item: m }) => (
-            <Pressable
-              onPress={() => router.push(`/(app)/memory/${m.id}` as any)}
-              style={({ pressed }) => [
-                {
-                  flex: 1,
-                  aspectRatio: 0.85,
+          renderItem={({ item: m }) => {
+            const photoCount = m.photos.length;
+            const previewPhotos = m.photos.slice(0, 4);
+            const remaining = photoCount - previewPhotos.length;
+            return (
+              <View
+                style={{
                   borderRadius: radius.lg,
                   overflow: 'hidden',
                   backgroundColor: colors.surface,
                   ...shadow.sm,
                   shadowColor: colors.shadow,
                   shadowOpacity: 0.1,
-                  transform: [{ scale: pressed ? 0.97 : 1 }],
-                },
-              ]}
-            >
-              {m.photos[0]?.signed_url ? (
-                <>
-                  <Image
-                    source={{ uri: m.photos[0].thumb_url ?? m.photos[0].signed_url }}
-                    style={StyleSheet.absoluteFill}
-                    contentFit="cover"
-                    transition={200}
-                    cachePolicy="memory-disk"
-                  />
-                  <LinearGradient colors={['transparent', 'rgba(0,0,0,0.7)']} style={StyleSheet.absoluteFill} />
-                </>
-              ) : (
-                <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }]}>
-                  <Text style={{ fontSize: 40 }}>📝</Text>
+                }}
+              >
+                {/* Üst başlık: tarih + yaş + foto sayısı */}
+                <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: colors.text, fontSize: 16, fontWeight: '800' }}>
+                        {new Date(m.date).getDate()} {MONTHS[lang][monthIdx]}
+                      </Text>
+                      <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2, fontWeight: '600' }}>
+                        {ageAt(child.birthdate, m.date, lang)}
+                      </Text>
+                    </View>
+                    {photoCount > 0 && (
+                      <View style={{ backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <Text style={{ fontSize: 11 }}>📸</Text>
+                        <Text style={{ color: colors.primaryDark, fontSize: 11, fontWeight: '800' }}>{photoCount}</Text>
+                      </View>
+                    )}
+                  </View>
+                  {m.note && (
+                    <Text style={{ color: colors.textSubtle, fontSize: 13, marginTop: 6, lineHeight: 18 }} numberOfLines={2}>
+                      {m.note}
+                    </Text>
+                  )}
                 </View>
-              )}
-              {m.photos.length > 1 && (
-                <View style={{ position: 'absolute', top: 10, right: 10, backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 }}>
-                  <Text style={{ color: '#fff', fontWeight: '800', fontSize: 11 }}>+{m.photos.length - 1}</Text>
-                </View>
-              )}
-              <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 12 }}>
-                <Text style={{ color: '#fff', fontSize: 13, fontWeight: '800' }}>
-                  {new Date(m.date).getDate()} {MONTHS[lang][monthIdx]}
-                </Text>
-                <Text style={{ color: mode === 'night' ? '#ffffff' : 'rgba(255,255,255,0.85)', fontSize: 11, marginTop: 2, fontWeight: mode === 'night' ? '700' : '500' }}>
-                  {ageAt(child.birthdate, m.date, lang)}
-                </Text>
-                {m.note && (
-                  <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 11, marginTop: 4 }} numberOfLines={1}>
-                    {m.note}
-                  </Text>
+
+                {/* Foto şeridi */}
+                {photoCount > 0 ? (
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.md, gap: spacing.sm }}
+                  >
+                    {previewPhotos.map((p, idx) => {
+                      const isLast = idx === previewPhotos.length - 1 && remaining > 0;
+                      return (
+                        <Pressable
+                          key={p.id}
+                          onPress={() => router.push(`/(app)/memory/${m.id}?index=${idx}` as any)}
+                          style={({ pressed }) => [
+                            {
+                              width: 120,
+                              height: 160,
+                              borderRadius: radius.md,
+                              overflow: 'hidden',
+                              backgroundColor: colors.surfaceAlt,
+                              transform: [{ scale: pressed ? 0.97 : 1 }],
+                            },
+                          ]}
+                        >
+                          {p.thumb_url || p.signed_url ? (
+                            <Image
+                              source={{ uri: p.thumb_url ?? p.signed_url }}
+                              style={StyleSheet.absoluteFill}
+                              contentFit="cover"
+                              transition={200}
+                              cachePolicy="memory-disk"
+                            />
+                          ) : (
+                            <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
+                              <Text style={{ fontSize: 28 }}>📷</Text>
+                            </View>
+                          )}
+                          {isLast && (
+                            <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' }]}>
+                              <Text style={{ color: '#fff', fontSize: 24, fontWeight: '800' }}>+{remaining}</Text>
+                              <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 11, fontWeight: '600', marginTop: 2 }}>{t('timeline.photos')}</Text>
+                            </View>
+                          )}
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                ) : (
+                  <Pressable
+                    onPress={() => router.push(`/(app)/memory/${m.id}` as any)}
+                    style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.md, flexDirection: 'row', alignItems: 'center', gap: 8 }}
+                  >
+                    <Text style={{ fontSize: 22 }}>📝</Text>
+                    <Text style={{ color: colors.textMuted, fontSize: 13, fontStyle: 'italic' }}>
+                      {t('month.noteOnly') ?? 'Sadece not'}
+                    </Text>
+                  </Pressable>
                 )}
               </View>
-            </Pressable>
-          )}
+            );
+          }}
         />
 
         <View style={{ position: 'absolute', bottom: 28, right: 24, borderRadius: 36, ...shadow.lg, shadowColor: colors.shadow, shadowOpacity: 0.4 }}>

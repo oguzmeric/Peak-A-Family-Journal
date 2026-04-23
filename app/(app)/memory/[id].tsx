@@ -22,7 +22,8 @@ type Item = {
 };
 
 export default function MemoryDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, index: indexParam } = useLocalSearchParams<{ id: string; index?: string }>();
+  const startIndex = indexParam ? parseInt(indexParam, 10) : 0;
   const { colors, spacing, shadow } = useTheme();
   const { lang } = useLang();
   const t = useT();
@@ -58,9 +59,11 @@ export default function MemoryDetail() {
   }, [memories]);
 
   const initialIndex = useMemo(() => {
-    const i = items.findIndex((it) => it.memory.id === id);
-    return i < 0 ? 0 : i;
-  }, [items, id]);
+    const i = items.findIndex((it) => it.memory.id === id && it.indexInMemory === startIndex);
+    if (i >= 0) return i;
+    const j = items.findIndex((it) => it.memory.id === id);
+    return j < 0 ? 0 : j;
+  }, [items, id, startIndex]);
 
   useEffect(() => {
     if (items.length > 0 && initialIndex >= 0) {
