@@ -171,25 +171,20 @@ export async function updateUserName(userId: string, name: string) {
 }
 
 export async function joinFamilyByCode(params: { code: string; userId: string }) {
-  const { data: invite, error } = await supabase
-    .from('invitations')
-    .select('*')
-    .eq('code', params.code.toUpperCase())
-    .is('used_by', null)
-    .single();
-  if (error || !invite) throw new Error('Geçersiz veya kullanılmış davet kodu');
-  if (invite.expires_at && new Date(invite.expires_at) < new Date())
-    throw new Error('Davet kodu süresi dolmuş');
+  // RLS-safe: davet kodu kontrolü ve aileye katılma server tarafında yapılır
+  const { data, error } = await supabase.rpc('accept_invitation', {
+    invite_code: params.code.toUpperCase().trim(),
+  });
 
-  const { error: mErr } = await supabase
-    .from('family_members')
-    .insert({ family_id: invite.family_id, user_id: params.userId, role: invite.role });
-  if (mErr) throw mErr;
+  if (error) {
+    const msg = (error.message || '').toLowerCase();
+    if (msg.includes('invalid_code')) throw new Error('Geçersiz davet kodu');
+    if (msg.includes('already_used')) throw new Error('Bu davet kodu daha önce kullanılmış');
+    if (msg.includes('expired')) throw new Error('Davet kodunun süresi dolmuş');
+    if (msg.includes('already_member')) throw new Error('Zaten bu ailenin üyesisin');
+    if (msg.includes('not_authenticated')) throw new Error('Önce giriş yapmalısın');
+    throw new Error(error.message || 'Davet kodu kullanılamadı');
+  }
 
-  await supabase
-    .from('invitations')
-    .update({ used_by: params.userId, used_at: new Date().toISOString() })
-    .eq('id', invite.id);
-
-  return invite.family_id as string;
+  return data as string;
 }

@@ -109,31 +109,36 @@ export default function Profile() {
           </SectionCard>
 
           <SectionCard title={t('profile.members', { n: members?.length ?? 0 } as any).replace('{n}', String(members?.length ?? 0))} colors={colors} radius={radius} shadow={shadow} spacing={spacing}>
-            {(members ?? []).map((m, i) => (
-              <View
-                key={m.user.id}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  paddingVertical: 10,
-                  borderTopWidth: i === 0 ? 0 : StyleSheet.hairlineWidth,
-                  borderColor: colors.borderSoft,
-                }}
-              >
-                <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
-                  <Text style={{ color: colors.primaryDark, fontWeight: '800' }}>
-                    {(m.user.name ?? m.user.email ?? '?').charAt(0).toUpperCase()}
-                  </Text>
+            {(members ?? []).map((m, i) => {
+              const u = m.user ?? { id: `unknown-${i}`, name: null, email: null };
+              const display = u.name ?? u.email ?? '—';
+              const initial = (u.name ?? u.email ?? '?').charAt(0).toUpperCase();
+              return (
+                <View
+                  key={u.id}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    paddingVertical: 10,
+                    borderTopWidth: i === 0 ? 0 : StyleSheet.hairlineWidth,
+                    borderColor: colors.borderSoft,
+                  }}
+                >
+                  <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
+                    <Text style={{ color: colors.primaryDark, fontWeight: '800' }}>{initial}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{display}</Text>
+                    {u.email ? (
+                      <Text style={{ color: colors.textSubtle, fontSize: 12 }}>{u.email}</Text>
+                    ) : null}
+                  </View>
+                  <View style={{ backgroundColor: colors.surfaceAlt, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
+                    <Text style={{ color: colors.primaryDark, fontSize: 11, fontWeight: '700' }}>{ROLE_LABEL[m.role]}</Text>
+                  </View>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{m.user.name ?? m.user.email}</Text>
-                  <Text style={{ color: colors.textSubtle, fontSize: 12 }}>{m.user.email}</Text>
-                </View>
-                <View style={{ backgroundColor: colors.surfaceAlt, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
-                  <Text style={{ color: colors.primaryDark, fontSize: 11, fontWeight: '700' }}>{ROLE_LABEL[m.role]}</Text>
-                </View>
-              </View>
-            ))}
+              );
+            })}
             <Pressable
               onPress={() => router.push('/(app)/family' as any)}
               style={{ marginTop: 8, alignItems: 'center', paddingVertical: 10, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt }}
