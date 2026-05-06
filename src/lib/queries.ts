@@ -177,20 +177,34 @@ export async function updateUserName(userId: string, name: string) {
 
 export async function joinFamilyByCode(params: { code: string; userId: string }) {
   // RLS-safe: davet kodu kontrolü ve aileye katılma server tarafında yapılır
-  // Boşluk/tire/görünmez karakterleri temizle, sadece harf+rakam kalsın
   const cleanCode = params.code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  console.log('[Peak][join] cleaned code:', cleanCode, 'len:', cleanCode.length);
+
   const { data, error } = await supabase.rpc('accept_invitation', {
     invite_code: cleanCode,
   });
 
   if (error) {
-    const msg = (error.message || '').toLowerCase();
-    if (msg.includes('invalid_code')) throw new Error('Geçersiz davet kodu');
-    if (msg.includes('already_used')) throw new Error('Bu davet kodu daha önce kullanılmış');
-    if (msg.includes('expired')) throw new Error('Davet kodunun süresi dolmuş');
-    if (msg.includes('already_member')) throw new Error('Zaten bu ailenin üyesisin');
-    if (msg.includes('not_authenticated')) throw new Error('Önce giriş yapmalısın');
-    throw new Error(error.message || 'Davet kodu kullanılamadı');
+    // Hata detaylarını logla ki kullanıcı bize bildirebilsin
+    console.log('[Peak][join] rpc error:', JSON.stringify(error));
+    const raw = error.message || '';
+    const lower = raw.toLowerCase();
+
+    // Eğer fonksiyon yoksa Postgres "function ... does not exist" / PGRST202 döner
+    if (lower.includes('does not exist') || (error as any).code === 'PGRST202') {
+      throw new Error(
+        `Sunucu kurulumu eksik (accept_invitation RPC bulunamadı). Lütfen geliştiriciyle iletişime geç. Kod: ${cleanCode}`
+      );
+    }
+
+    if (lower.includes('invalid_code')) throw new Error(`Geçersiz davet kodu (${cleanCode})`);
+    if (lower.includes('already_used')) throw new Error('Bu davet kodu daha önce kullanılmış');
+    if (lower.includes('expired')) throw new Error('Davet kodunun süresi dolmuş');
+    if (lower.includes('already_member')) throw new Error('Zaten bu ailenin üyesisin');
+    if (lower.includes('not_authenticated')) throw new Error('Önce giriş yapmalısın');
+
+    // Tanınmayan hata — ham mesajı göster, kod ile birlikte
+    throw new Error(`Davet kodu kullanılamadı: ${raw} [code=${cleanCode}]`);
   }
 
   return data as string;
