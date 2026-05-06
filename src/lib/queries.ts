@@ -119,7 +119,12 @@ export async function createInvitation(params: {
   userId: string;
   role?: 'admin' | 'contributor' | 'viewer';
 }) {
-  const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+  // Karışabilen karakterleri (0/O, 1/I/L) çıkardık — okuma/yazma hatasını önler
+  const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+  }
   const expires = new Date();
   expires.setDate(expires.getDate() + 14);
   const { data, error } = await supabase
@@ -172,8 +177,10 @@ export async function updateUserName(userId: string, name: string) {
 
 export async function joinFamilyByCode(params: { code: string; userId: string }) {
   // RLS-safe: davet kodu kontrolü ve aileye katılma server tarafında yapılır
+  // Boşluk/tire/görünmez karakterleri temizle, sadece harf+rakam kalsın
+  const cleanCode = params.code.toUpperCase().replace(/[^A-Z0-9]/g, '');
   const { data, error } = await supabase.rpc('accept_invitation', {
-    invite_code: params.code.toUpperCase().trim(),
+    invite_code: cleanCode,
   });
 
   if (error) {
